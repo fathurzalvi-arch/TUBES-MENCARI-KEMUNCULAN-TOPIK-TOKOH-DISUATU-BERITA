@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bytes"
 	"embed"
 	"encoding/csv"
 	"encoding/json"
@@ -15,6 +16,11 @@ import (
 
 //go:embed web
 var webFiles embed.FS
+
+// Dataset ditanam ke binary agar selalu tersedia saat di-deploy.
+//
+//go:embed data/indonesian-news-title.csv
+var dataset []byte
 
 const (
 	runs     = 20 // jumlah pengulangan untuk rata-rata waktu
@@ -39,14 +45,8 @@ type row struct {
 	Recursive *measurement `json:"recursive,omitempty"`
 }
 
-func loadTitles(path string) ([]string, error) {
-	f, err := os.Open(path)
-	if err != nil {
-		return nil, err
-	}
-	defer f.Close()
-
-	r := csv.NewReader(f)
+func loadTitles(src io.Reader) ([]string, error) {
+	r := csv.NewReader(src)
 	if _, err := r.Read(); err != nil { // lewati header
 		return nil, err
 	}
@@ -129,7 +129,7 @@ func compare(titles []string) http.HandlerFunc {
 }
 
 func main() {
-	titles, err := loadTitles("data/indonesian-news-title.csv")
+	titles, err := loadTitles(bytes.NewReader(dataset))
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -142,6 +142,11 @@ func main() {
 	http.HandleFunc("/api/info", func(w http.ResponseWriter, _ *http.Request) {
 		writeJSON(w, http.StatusOK, map[string]int{"total": len(titles)})
 	})
-	log.Printf("%d judul dimuat. Buka http://localhost:8080", len(titles))
-	log.Fatal(http.ListenAndServe("127.0.0.1:8080", nil))
+	// Vercel memberi port lewat variabel PORT; di lokal dipakai 8080.
+	addr := "127.0.0.1:8080"
+	if port := os.Getenv("PORT"); port != "" {
+		addr = ":" + port
+	}
+	log.Printf("%d judul dimuat, mendengarkan di %s", len(titles), addr)
+	log.Fatal(http.ListenAndServe(addr, nil))
 }
