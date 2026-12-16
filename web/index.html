@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Frekuensi Tokoh di Judul Berita: Iteratif vs Rekursif</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Seberapa sering tokoh itu muncul di berita?</h1>
+  <p>Bandingkan running time algoritma iteratif dan rekursif pada <span id="total">…</span> judul berita Indonesia.</p>
+</header>
+<main>
+  <form id="form">
+    <label>Istilah atau tokoh
+      <input id="term" value="Jokowi" required>
+    </label>
+    <label>Input size (jumlah judul, pisahkan dengan koma)
+      <input id="sizes" value="1000, 5000, 10000, 25000, 50000, 75000" required>
+    </label>
+    <fieldset>
+      <legend>Algoritma</legend>
+      <label><input type="checkbox" id="iterative" checked> Iteratif</label>
+      <label><input type="checkbox" id="recursive" checked> Rekursif</label>
+    </fieldset>
+    <button>Jalankan perbandingan</button>
+  </form>
+  <p id="status" role="status">Isi parameter, lalu jalankan perbandingan.</p>
+  <section id="result" hidden>
+    <h2>Tabel running time</h2>
+    <div class="scroll"><table id="table"></table></div>
+    <h2>Grafik running time</h2>
+    <p class="legend"><span class="it">Iteratif</span> <span class="re">Rekursif (garis putus-putus)</span></p>
+    <div class="scroll"><svg id="chart" viewBox="0 0 720 360" role="img" aria-label="Grafik running time terhadap input size"></svg></div>
+  </section>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
